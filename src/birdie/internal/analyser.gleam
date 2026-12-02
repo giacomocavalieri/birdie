@@ -1,12 +1,12 @@
 import birdie/internal/diagnostic.{type Diagnostic}
 import glance.{type Span}
+import gleam/bit_array
 import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/list
 import gleam/option.{None, Some}
 import gleam/result
 import gleam/set.{type Set}
-import gleam/string
 import gleam/uri.{type Uri}
 
 pub opaque type Analyser {
@@ -299,7 +299,7 @@ fn analyse_module(module: Module) -> Result(AnalysedModule, Nil) {
     let function_name_span =
       glance.Span(
         start: function_name_start,
-        end: function_name_start + string.byte_size(function_name),
+        end: function_name_start + string_byte_size(function_name),
       )
 
     // pub fn wibble() {}
@@ -326,6 +326,12 @@ fn analyse_module(module: Module) -> Result(AnalysedModule, Nil) {
     [_, ..] ->
       Ok(AnalysedModule(path: module.path, source: module.source, snapshots:))
   }
+}
+
+fn string_byte_size(function_name: String) -> Int {
+  function_name
+  |> bit_array.from_string
+  |> bit_array.byte_size
 }
 
 fn snapshot_test(

@@ -72,6 +72,12 @@ pub fn to_string(diagnostic: Diagnostic) {
   error
 }
 
+fn string_byte_size(function_name: String) -> Int {
+  function_name
+  |> bit_array.from_string
+  |> bit_array.byte_size
+}
+
 /// Turns a label into a pretty string, pointing to the original source.
 fn label_to_string(level: Level, label: Label) -> String {
   let Label(file_name:, source:, position:, content:, secondary_label:) = label
@@ -110,7 +116,7 @@ fn label_to_string(level: Level, label: Label) -> String {
         colour_string_between_bytes(
           start_line,
           position.start - trimmed_to_start,
-          string.byte_size(start_line),
+          string_byte_size(start_line),
           colour,
         )
       let end_line =
@@ -166,7 +172,7 @@ fn label_to_string(level: Level, label: Label) -> String {
     False -> {
       empty_line
       <> " "
-      <> string.repeat(colour("^"), string.byte_size(start_line))
+      <> string.repeat(colour("^"), string_byte_size(start_line))
       <> case string.trim(content) {
         "" -> ""
         content -> " " <> colour(content)
@@ -267,7 +273,7 @@ fn get_line_loop(
     // This is the last line! We can't keep going any further
     Error(_) -> #(string, line_number, trimmed_bytes)
     Ok(#(line, rest)) ->
-      case trimmed_bytes + string.byte_size(line) + 1 {
+      case trimmed_bytes + string_byte_size(line) + 1 {
         // The byte falls inside this line, so we have to return it.
         trimmed if trimmed > byte -> #(line, line_number, trimmed_bytes)
         trimmed -> get_line_loop(rest, line_number + 1, trimmed, byte)

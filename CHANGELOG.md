@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3 - 2026-12-02
+
+- Fixed deprecation errors from `gleam_stdlib`.
+
 ## 2.0.2 - 2026-07-16
 
 - Updated the `glance` constraint to use the latest `v7.0.0`.
